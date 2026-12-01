@@ -1,0 +1,40 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isOwner(d) { return signedIn() && d.owner == request.auth.uid; }
+
+    // Public listing cards
+    match /listings/{id} {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.owner == request.auth.uid
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 120
+        && request.resource.data.author is string && request.resource.data.author.size() <= 80
+        && request.resource.data.price is number && request.resource.data.price >= 0 && request.resource.data.price <= 50000
+        && request.resource.data.status == 'active'
+        && request.resource.data.thumb is string && request.resource.data.thumb.size() < 120000;
+      // Owner may only flip status between active and sold
+      allow update: if isOwner(resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['active', 'sold'];
+      allow delete: if isOwner(resource.data);
+    }
+
+    // Full-size photos (compressed JPEG data URLs, max 3)
+    match /photos/{id} {
+      allow read: if true;
+      allow create: if signedIn() && request.resource.data.owner == request.auth.uid
+        && request.resource.data.images is list && request.resource.data.images.size() <= 3;
+      allow delete: if isOwner(resource.data);
+    }
+
+    // Seller phone numbers: only signed-in users can read
+    match /contacts/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.owner == request.auth.uid
+        && request.resource.data.phone is string && request.resource.data.phone.matches('^[6-9][0-9]{9}$');
+      allow delete: if isOwner(resource.data);
+    }
+  }
+}
