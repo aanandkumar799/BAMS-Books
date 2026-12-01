@@ -1,11 +1,9 @@
-// Paste your Firebase web app config here (Project settings > Your apps > Web app).
-// This config is safe to be public; access is controlled by firestore.rules.
-// While apiKey starts with "PASTE", the site runs in demo mode (data stays in the browser).
+// Firebase web config (public by design; access is controlled by firestore.rules).
 export const firebaseConfig = {
-  apiKey: "PASTE_API_KEY",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: "",
+  apiKey: "AIzaSyC1HqkU5XtUbLapgTe9lI3JIlmNpVVLf0c",
+  authDomain: "bams-books-ca0cb.firebaseapp.com",
+  projectId: "bams-books-ca0cb",
+  storageBucket: "bams-books-ca0cb.firebasestorage.app",
+  messagingSenderId: "708046090783",
+  appId: "1:708046090783:web:1433276b828c4028ca1b2a",
 };
